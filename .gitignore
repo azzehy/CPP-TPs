@@ -1,0 +1,41 @@
+# Folders to exclude
+/CMakeProjectTest/
+/sentences/
+
+# CMake build directories
+build/
+cmake-build-*/
+out/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+
+# Compiled files
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.a
+*.lib
+*.out
+
+# Visual Studio
+.vs/
+
+# IDE files
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# User-specific CMake presets
+CMakeUserPresets.json
+
+# Temporary files
+*.tmp
+*.log
