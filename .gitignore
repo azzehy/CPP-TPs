@@ -1,5 +1,4 @@
 # Folders to exclude
-/CMakeProjectTest/
 /sentences/
 
 # CMake build directories
