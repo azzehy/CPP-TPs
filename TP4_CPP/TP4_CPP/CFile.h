@@ -9,4 +9,7 @@ public:
 	~CFile();
 
 	CStack& operator>(int& value) override;
+//tableau circulaire
+private:
+	unsigned int bottom = 0;
 };
