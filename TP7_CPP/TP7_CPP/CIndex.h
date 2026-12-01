@@ -14,7 +14,7 @@
 class CIndex
 {
 public:
-    // Q1
+    // Q1 : Charger stop words
     explicit CIndex(const char* fichierStopWords)
     {
         std::ifstream flux(fichierStopWords);
@@ -24,20 +24,13 @@ public:
             return;
         }
 
-        std::locale loc;
         std::string mot;
         while (std::getline(flux, mot))
-        {
-            // Convertir en minuscules
-            std::transform(mot.begin(), mot.end(), mot.begin(),
-                [&loc](char c) { return std::tolower(c, loc); });
-
             if (!mot.empty())
-                StopWords.insert(mot);
-        }
+                StopWords.insert(EnMinuscules(mot));
     }
 
-    // Q4 : Liberer les documents
+    // Q4 : Liberer documents
     ~CIndex()
     {
         for (SDoc* doc : Docs)
@@ -47,18 +40,17 @@ public:
     CIndex(const CIndex&) = delete;
     CIndex& operator=(const CIndex&) = delete;
 
-    // Q4 : Traiter chaque fichier
+    // Q4 : Traiter fichiers
     void operator()(const char* fichier)
     {
         SDoc* doc = new SDoc;
         doc->Fichier = fichier;
         Docs.push_back(doc);
 
-        // Extraire les mots
         ExtractWords(fichier, *this);
     }
 
-    // Q2, Q4, Q5 : Traiter chaque mot
+    // Q2, Q4, Q5 : Traiter mots
     bool operator()(const std::string& ligne, int numLigne, int numMot, const std::string& mot)
     {
         SDoc* doc = Docs.back();
@@ -67,14 +59,14 @@ public:
         if (numLigne == 0 && numMot == 0)
             doc->Titre = ligne;
 
-        // Ignorer les stop words
+        // Ignorer stop words
         if (StopWords.count(mot) != 0)
             return true;
 
-        // Q4 : Compter les occurrences
+        // Q4 : Compter occurrences
         SFrequence& freq = doc->Frequences[mot];
 
-        // Q5 : Construire l'index inverse
+        // Q5 : Construire index
         if (freq.Nb == 0)
             Index[mot].push_back(doc);
 
@@ -84,7 +76,7 @@ public:
         return true;
     }
 
-    // Q6 : Calculer le TF-IDF
+    // Q6 : Calculer TF-IDF
     void Calculate()
     {
         // Calculer les frequences
@@ -96,7 +88,7 @@ public:
                 paire.second.TfIdf = tf / df;
             }
 
-        // Trier par TF-IDF
+        // Trier les documents
         for (auto& entree : Index)
             TrierDocuments(entree.first, entree.second);
     }
@@ -107,25 +99,62 @@ public:
     size_t NbMots() const { return Index.size(); }
 
     // Rechercher les documents
-    size_t NbDocumentsAvec(std::string mot) const
+    size_t NbDocumentsAvec(const std::string& motCherche) const
+    {
+        auto it = Index.find(EnMinuscules(motCherche));
+        return it == Index.end() ? 0 : it->second.size();
+    }
+
+    // Partie 3, Q1 : Afficher documents
+    void PrintDocs(const std::string& motCherche) const
+    {
+        std::string mot = EnMinuscules(motCherche);
+        std::cout << "--- " << motCherche << " ---" << std::endl;
+
+        auto it = Index.find(mot);
+        if (it == Index.end())
+        {
+            if (StopWords.count(mot) != 0)
+                std::cout << "   mot ignore : il fait partie de la stop words list" << std::endl;
+            else
+                std::cout << "   aucun document ne contient ce mot" << std::endl;
+            return;
+        }
+
+        const std::vector<SDoc*>& docs = it->second;
+        std::cout << "   " << docs.size()
+            << " document(s), du plus pertinent au moins pertinent :"
+            << std::endl;
+
+        for (size_t i = 0; i < docs.size(); i++)
+        {
+            const SFrequence& freq = docs[i]->Frequences.at(mot);
+
+            std::cout << "   " << i + 1 << ". " << docs[i]->Fichier
+                << "  (" << freq.Nb << " fois, tfidf = " << freq.TfIdf << ")  "
+                << docs[i]->Titre << std::endl;
+        }
+    }
+
+private:
+    // Convertir en minuscules
+    static std::string EnMinuscules(std::string mot)
     {
         std::locale loc;
         std::transform(mot.begin(), mot.end(), mot.begin(),
             [&loc](char c) { return std::tolower(c, loc); });
 
-        auto it = Index.find(mot);
-        return it == Index.end() ? 0 : it->second.size();
+        return mot;
     }
 
-private:
-    // Q6 : Structure des frequences
+    // Q6 : Stocker frequences
     struct SFrequence
     {
         int Nb = 0;
         double TfIdf = 0.0;
     };
 
-    // Q3 : Structure du document
+    // Q3 : Structure document
     struct SDoc
     {
         std::string Fichier;
@@ -134,7 +163,7 @@ private:
         std::map<std::string, SFrequence> Frequences;
     };
 
-    // Trier par TF-IDF
+    // Trier par pertinence
     static void TrierDocuments(const std::string& mot, std::vector<SDoc*>& docs)
     {
         std::sort(docs.begin(), docs.end(),
@@ -150,10 +179,10 @@ private:
             });
     }
 
-    // Q1 : Liste des stop words
+    // Q1 : Stop words
     std::set<std::string> StopWords;
 
-    // Q4 : Liste des documents
+    // Q4 : Documents
     std::vector<SDoc*> Docs;
 
     // Q5 : Index inverse
