@@ -10,6 +10,8 @@ void ExtractWords(const char* filename, F&& predicat) {
 	//Q3
 	std::regex pattern(R"#(\w[\w\-]*)#");
 
+	//Q5
+	std::locale loc;
 
 	std::ifstream flux(filename);
 	if (!flux)
@@ -28,7 +30,11 @@ void ExtractWords(const char* filename, F&& predicat) {
 
 		for (std::sregex_iterator it(line.begin(), line.end(), pattern); it != fin; ++it)
 		{
-			if (!predicat(line, numLigne, numMot, it->str()))
+			std::string mot = it->str();
+			std::transform(mot.begin(), mot.end(), mot.begin(),
+				[&loc](char c) { return std::tolower(c, loc); });
+
+			if (!predicat(line, numLigne, numMot, mot))
 				break;
 
 			numMot++;

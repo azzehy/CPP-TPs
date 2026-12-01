@@ -66,31 +66,41 @@ int main()
 
 	//Q4=========================================
 	//5 premie ligne de 
-	ExtractWords("./textes/1.txt", AfficherDebutLigne);
+	//ExtractWords("./textes/1.txt", AfficherDebutLigne);
 
-	std::cout << std::endl << "===== Titre des 5 premiers fichiers =====" << std::endl;
-	IterateOnFileDir<0, 5>("./textes/", [](const char* file)
+	//std::cout << std::endl << "===== Titre des 5 premiers fichiers =====" << std::endl;
+	//IterateOnFileDir<0, 5>("./textes/", [](const char* file)
+	//	{
+	//		std::cout << file << " : ";
+	//		ExtractWords(file, [](const std::string& ligne, int numLigne, int, const std::string&)
+	//			{
+	//				if (numLigne == 0) std::cout << ligne;
+	//				return false;
+	//			});
+	//		std::cout << std::endl;
+	//	});
+
+	//std::cout << std::endl << "===== Nombre de mots des 5 premiers fichiers =====" << std::endl;
+	//IterateOnFileDir<0, 5>("./textes/", [](const char* file)
+	//	{
+	//		int nb = 0;
+	//		ExtractWords(file, [&nb](const std::string&, int, int, const std::string&)
+	//			{
+	//				nb++;
+	//				return true;   // true : on continue avec le mot suivant
+	//			});
+	//		std::cout << file << " : " << nb << " mots" << std::endl;
+	//	});
+
+
+	//Q5=========================================
+	ExtractWords("./textes/1.txt", [](const std::string&, int numLigne, int numMot, const std::string& mot)
 		{
-			std::cout << file << " : ";
-			ExtractWords(file, [](const std::string& ligne, int numLigne, int, const std::string&)
-				{
-					if (numLigne == 0) std::cout << ligne;
-					return false;
-				});
-			std::cout << std::endl;
+			std::cout << "ligne " << numLigne << ", mot " << numMot << " : " << mot << std::endl;
+			return numMot < 5;
 		});
 
-	std::cout << std::endl << "===== Nombre de mots des 5 premiers fichiers =====" << std::endl;
-	IterateOnFileDir<0, 5>("./textes/", [](const char* file)
-		{
-			int nb = 0;
-			ExtractWords(file, [&nb](const std::string&, int, int, const std::string&)
-				{
-					nb++;
-					return true;   // true : on continue avec le mot suivant
-				});
-			std::cout << file << " : " << nb << " mots" << std::endl;
-		});
+
 
 	return(EXIT_SUCCESS);
 }
