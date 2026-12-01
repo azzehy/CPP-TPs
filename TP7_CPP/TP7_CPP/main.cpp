@@ -109,6 +109,15 @@ int main()
 	std::cout << "Mots lus (occurrences) : " << stats.GetNbOccurrences() << std::endl;
 	std::cout << "Mots differents        : " << stats.GetNbMotsDifferents() << std::endl;
 
+	//Q7
+	std::vector<CMotFrequence> tries = stats.Trier();
+	std::cout << std::endl << "===== Question 7 : les 15 mots les plus frequents =====" << std::endl;
+	for (size_t i = 0; i < 15 && i < tries.size(); i++)
+		std::cout << i + 1 << ". " << tries[i].first << " : " << tries[i].second << std::endl;
+	std::cout << "... et les 3 derniers :" << std::endl;
+	for (size_t i = tries.size() >= 3 ? tries.size() - 3 : 0; i < tries.size(); i++)
+		std::cout << i + 1 << ". " << tries[i].first << " : " << tries[i].second << std::endl;
+
 	
 
 	return(EXIT_SUCCESS);
