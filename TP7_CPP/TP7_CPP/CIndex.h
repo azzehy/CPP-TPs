@@ -11,7 +11,7 @@
 #include <thread>
 #include <unordered_map>
 #include <vector>
-#include "ExtractWords.hpp"
+#include "ExtractWrods.h"
 
 class CIndex
 {
