@@ -3,7 +3,7 @@
 #include "FileHandling.hpp"
 #include "ExtractWrods.h"
 #include "CWordStat.h"
-
+#include "CIndex.h"
 
 
 //Q2
@@ -33,6 +33,7 @@ void test(const char* file)
 }
 int main()
 {
+	//=====================================================================================================================
 	//std::cout << "Dossier courant : " << std::filesystem::current_path() << std::endl;
 	// Mise en place de la locale pour que la conversion de casse (std::lower) puisse gérer les caratères accentués
 	// Par défault la locale en C (codage ASCII 7 bits) ; sous Unix, la locale s'écrit "fr_FR"
@@ -67,6 +68,23 @@ int main()
 	std::cout << "Mots trop frequents : rangs 1 a " << tries.size() / 100 << std::endl;
 	std::cout << "Mots trop rares     : rangs " << tries.size() / 5 + 1 << " a " << tries.size() << std::endl;
 	std::cout << nbStop << " mots ecrits dans stopwords.txt" << std::endl;
+	//=====================================================================================================================
+
+	// Q1
+	CIndex index("stopwords.txt");
+	std::cout << "Stop words charges  : " << index.NbStopWords() << std::endl;
+
+	// Q2 a Q5 
+	IterateOnFileDir<1000>("./textes/", index);
+
+	// Q6
+	index.Calculate();
+	std::cout << "Documents indexes   : " << index.NbDocuments() << std::endl;
+	std::cout << "Mots dans l'index   : " << index.NbMots() << std::endl;
+
+	// Verification : nombre de documents pour quelques mots
+	for (const char* mot : { "Albanie", "corruption", "CENTRAFRIQUE", "licorne" })
+		std::cout << mot << " : " << index.NbDocumentsAvec(mot) << " documents" << std::endl;
 
 	return(EXIT_SUCCESS);
 }
