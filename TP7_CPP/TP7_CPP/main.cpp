@@ -89,6 +89,21 @@ int main()
 
 	for (const char* mot : { "croissante", "Licorne", "ALBANIE", "corruption", "déclarations", "Centrafrique" })
 		index.PrintDocs(mot);
+	//=====================================================================================================================
+
+	std::cout << "Coeurs disponibles : " << std::thread::hardware_concurrency() << std::endl;
+
+	//Q2
+	std::cout << "Q2, une seule mesure avec 1 thread : " << index.MesurerTri(1, 1) << " ms" << std::endl;
+
+	// Q3 a Q6
+	// Q4
+	for (int n : { 1, 2, 3, 4, 6, 8 })
+	{
+		double ms = index.MesurerTri(n, 10);
+		std::cout << n << " thread(s) : " << ms << " ms en moyenne, resultat identique : "
+			<< (index.ResultatIdentique() ? "oui" : "NON") << std::endl;
+	}
 
 	return(EXIT_SUCCESS);
 }
