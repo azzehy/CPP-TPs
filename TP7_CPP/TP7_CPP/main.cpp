@@ -118,7 +118,12 @@ int main()
 	for (size_t i = tries.size() >= 3 ? tries.size() - 3 : 0; i < tries.size(); i++)
 		std::cout << i + 1 << ". " << tries[i].first << " : " << tries[i].second << std::endl;
 
-	
+	//Q8
+	std::cout << std::endl << "===== Question 8 : stop words list =====" << std::endl;
+	size_t nbStop = stats.EcrireStopWords("stopwords.txt");
+	std::cout << "Mots trop frequents : rangs 1 a " << tries.size() / 100 << std::endl;
+	std::cout << "Mots trop rares     : rangs " << tries.size() / 5 + 1 << " a " << tries.size() << std::endl;
+	std::cout << nbStop << " mots ecrits dans stopwords.txt" << std::endl;
 
 	return(EXIT_SUCCESS);
 }
