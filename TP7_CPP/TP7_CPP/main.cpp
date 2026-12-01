@@ -2,11 +2,9 @@
 #include <iostream>
 #include "FileHandling.hpp"
 #include "ExtractWrods.h"
+#include "CWordStat.h"
 
-void test(const char *file)
-{
-	std::cout << file << std::endl;
-}
+
 
 //Q2
 void AfficherLigne(const std::string& line) {
@@ -27,6 +25,12 @@ bool AfficherDebutLigne(const std::string& ligne, int numLigne, int numMot, cons
 	return numMot < 4;
 }
 
+CWordStat stats;
+void test(const char* file)
+{
+	//std::cout << file << std::endl;
+	ExtractWords(file, stats);
+}
 int main()
 {
 	//std::cout << "Dossier courant : " << std::filesystem::current_path() << std::endl;
@@ -100,7 +104,12 @@ int main()
 			return numMot < 5;
 		});
 
+	//Q6
+	IterateOnFileDir<100>("./textes/", test);
+	std::cout << "Mots lus (occurrences) : " << stats.GetNbOccurrences() << std::endl;
+	std::cout << "Mots differents        : " << stats.GetNbMotsDifferents() << std::endl;
 
+	
 
 	return(EXIT_SUCCESS);
 }
