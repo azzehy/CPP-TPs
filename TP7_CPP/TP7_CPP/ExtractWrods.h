@@ -6,7 +6,11 @@
 
 template<class F>
 void ExtractWords(const char* filename, F&& predicat) {
-	std::cout << "Name of the file: " << filename << std::endl;
+
+	//Q3
+	std::regex pattern(R"#(\w[\w\-]*)#");
+
+
 	std::ifstream flux(filename);
 	if (!flux)
 	{
@@ -14,19 +18,21 @@ void ExtractWords(const char* filename, F&& predicat) {
 		return;
 	}
 
-	std::regex pattern(R"#(\w[\w\-]*)#");
 
 	std::string line;
+	int numLigne = 0;
 	while (std::getline(flux, line))
 	{
-		std::sregex_iterator debut(line.begin(), line.end(), pattern);
+		int numMot = 0;
 		std::sregex_iterator fin;
 
-		for (std::sregex_iterator it = debut; it != fin; ++it)
-			predicat(it->str());
+		for (std::sregex_iterator it(line.begin(), line.end(), pattern); it != fin; ++it)
+		{
+			if (!predicat(line, numLigne, numMot, it->str()))
+				break;
+
+			numMot++;
+		}
+		numLigne++;
 	}
-	
-	//while (std::getline(flux, line)) {
-	//	predicat(line);
-	//}
 }

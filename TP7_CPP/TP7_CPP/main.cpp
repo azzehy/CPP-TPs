@@ -18,6 +18,15 @@ void AfficherMot(const std::string& mot) {
 	std::cout << "[" << mot << "]" << std::endl;
 }
 
+//Q4
+bool AfficherDebutLigne(const std::string& ligne, int numLigne, int numMot, const std::string& mot)
+{
+	if (numMot == 0)
+		std::cout << "-- ligne " << numLigne << " (" << ligne.size() << " caracteres)" << std::endl;
+	std::cout << "   mot " << numMot << " : " << mot << std::endl;
+	return numMot < 4;
+}
+
 int main()
 {
 	//std::cout << "Dossier courant : " << std::filesystem::current_path() << std::endl;
@@ -44,15 +53,44 @@ int main()
 	//		std::cout << "   (" << numero << " lignes)" << std::endl;
 	//	});
 
-	//Q3
-	std::cout << "========les mots de premier texte===========" << std::endl;
-	ExtractWords("./textes/1.txt", AfficherMot);
+	//Q3=========================================
+	//std::cout << "========les mots de premier texte===========" << std::endl;
+	//ExtractWords("./textes/1.txt", AfficherMot);
 
+	//IterateOnFileDir<0, 5>("./textes/", [](const char* file)
+	//	{
+	//		int nb = 0;
+	//		ExtractWords(file, [&nb](const std::string&) {nb++;});
+	//		std::cout << file << ": " << nb << " word" << std::endl;
+	//	});
+
+	//Q4=========================================
+	//5 premie ligne de 
+	ExtractWords("./textes/1.txt", AfficherDebutLigne);
+
+	std::cout << std::endl << "===== Titre des 5 premiers fichiers =====" << std::endl;
+	IterateOnFileDir<0, 5>("./textes/", [](const char* file)
+		{
+			std::cout << file << " : ";
+			ExtractWords(file, [](const std::string& ligne, int numLigne, int, const std::string&)
+				{
+					if (numLigne == 0) std::cout << ligne;
+					return false;
+				});
+			std::cout << std::endl;
+		});
+
+	std::cout << std::endl << "===== Nombre de mots des 5 premiers fichiers =====" << std::endl;
 	IterateOnFileDir<0, 5>("./textes/", [](const char* file)
 		{
 			int nb = 0;
-			ExtractWords(file, [&nb](const std::string&) {nb++;});
-			std::cout << file << ": " << nb << " word" << std::endl;
+			ExtractWords(file, [&nb](const std::string&, int, int, const std::string&)
+				{
+					nb++;
+					return true;   // true : on continue avec le mot suivant
+				});
+			std::cout << file << " : " << nb << " mots" << std::endl;
 		});
+
 	return(EXIT_SUCCESS);
 }
