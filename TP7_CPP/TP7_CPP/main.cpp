@@ -85,6 +85,10 @@ int main()
 	// Verification : nombre de documents pour quelques mots
 	for (const char* mot : { "Albanie", "corruption", "CENTRAFRIQUE", "licorne" })
 		std::cout << mot << " : " << index.NbDocumentsAvec(mot) << " documents" << std::endl;
+	//=====================================================================================================================
+
+	for (const char* mot : { "croissante", "Licorne", "ALBANIE", "corruption", "déclarations", "Centrafrique" })
+		index.PrintDocs(mot);
 
 	return(EXIT_SUCCESS);
 }
