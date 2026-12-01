@@ -1,25 +1,42 @@
 #include <locale>
 #include <iostream>
 #include "FileHandling.hpp"
-#include <filesystem>   // at the top, with the other #include
+#include "ExtractWrods.h"
 
 void test(const char *file)
 {
 	std::cout << file << std::endl;
 }
 
+void AfficherLigne(const std::string& line) {
+	std::cout << "[" << line << "]" << std::endl;
+}
+
 int main()
 {
-	std::cout << "Dossier courant : " << std::filesystem::current_path() << std::endl;
+	//std::cout << "Dossier courant : " << std::filesystem::current_path() << std::endl;
 	// Mise en place de la locale pour que la conversion de casse (std::lower) puisse gérer les caratères accentués
 	// Par défault la locale en C (codage ASCII 7 bits) ; sous Unix, la locale s'écrit "fr_FR"
 	std::locale::global(std::locale("fr-FR"));
-	std::cout << "m working" << std::endl;
-	//...
+	//Q1
 	IterateOnFileDir<0, 10>("./textes/",test);
 
 	IterateOnFileDir<5, 12>("./textes/", test);
-	//...
+	
+	//Q2
+	std::cout << "Extraction on first file" << std::endl;
+	ExtractWords("./textes/1.txt", AfficherLigne);
+
+	IterateOnFileDir<0, 5>("./textes/", [](const char* file)        // called for each FILE
+		{
+			int numero = 0;
+			ExtractWords(file, [&numero](const std::string& ligne)       // called for each LINE
+				{
+					if (numero == 0) std::cout << ligne;   // line 0 = the title
+					numero++;
+				});
+			std::cout << "   (" << numero << " lignes)" << std::endl;
+		});
 
 	return(EXIT_SUCCESS);
 }
