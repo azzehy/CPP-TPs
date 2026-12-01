@@ -1,15 +1,17 @@
 
 #pragma once
 #include <algorithm>
+#include <chrono>
 #include <fstream>
 #include <iostream>
 #include <locale>
 #include <map>
 #include <set>
 #include <string>
+#include <thread>
 #include <unordered_map>
 #include <vector>
-#include "ExtractWrods.h"
+#include "ExtractWords.hpp"
 
 class CIndex
 {
@@ -88,9 +90,73 @@ public:
                 paire.second.TfIdf = tf / df;
             }
 
-        // Trier les documents
+        // Q3 : Sauvegarder index
+        IndexAvantTri = Index;
+
+        // Q1 : Trier avec threads
+        ThreadCalc();
+
+        // Q4 : Sauvegarder reference
+        IndexReference = Index;
+    }
+
+    // Partie 4 : Parallelisme
+
+    // Q1, Q5 : Tri parallele
+    void ThreadCalc(int nbThreads = 1, int numThread = 0)
+    {
+        int i = 0;
         for (auto& entree : Index)
-            TrierDocuments(entree.first, entree.second);
+        {
+            if (i % nbThreads == numThread)
+                TrierDocuments(entree.first, entree.second);
+            i++;
+        }
+    }
+
+    // Q4 : Lancer threads
+    void LaunchThreadCalc(int n)
+    {
+        std::vector<std::thread> threads;
+
+        for (int t = 0; t < n; t++)
+        {
+            threads.push_back(std::thread([this, n, t]() {
+                ThreadCalc(n, t);
+                }));
+        }
+
+        // Attendre les threads
+        for (std::thread& th : threads)
+            th.join();
+    }
+
+    // Q2, Q3 : Mesurer performances
+    double MesurerTri(int n, int nbMesures)
+    {
+        double total = 0.0;
+
+        for (int m = 0; m < nbMesures; m++)
+        {
+            // Q3 : Restaurer index
+            Index = IndexAvantTri;
+
+            // Q2 : Mesurer temps
+            auto debut = std::chrono::high_resolution_clock::now();
+            LaunchThreadCalc(n);
+            auto fin = std::chrono::high_resolution_clock::now();
+
+            total += std::chrono::duration<double, std::milli>(fin - debut).count();
+        }
+
+        // Q3 : Calculer moyenne
+        return total / nbMesures;
+    }
+
+    // Q4 : Verifier resultat
+    bool ResultatIdentique() const
+    {
+        return Index == IndexReference;
     }
 
     // Verifier les resultats
@@ -122,6 +188,7 @@ public:
         }
 
         const std::vector<SDoc*>& docs = it->second;
+
         std::cout << "   " << docs.size()
             << " document(s), du plus pertinent au moins pertinent :"
             << std::endl;
@@ -187,4 +254,10 @@ private:
 
     // Q5 : Index inverse
     std::unordered_map<std::string, std::vector<SDoc*>> Index;
+
+    // Q3 : Index initial
+    std::unordered_map<std::string, std::vector<SDoc*>> IndexAvantTri;
+
+    // Q4 : Index reference
+    std::unordered_map<std::string, std::vector<SDoc*>> IndexReference;
 };
