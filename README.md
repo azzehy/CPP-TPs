@@ -3,3 +3,4 @@ CPP polytech tps
 TP0: IDE pour le C++
 TP1: Bases du langages
 TP2: Opérateurs / Entrées-sorties
+TP3: Redéfinition d'opérateurs, la suite; mécanisme d'Entrées/sorties du C++ et mes premièrs exceptions
