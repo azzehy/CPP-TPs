@@ -7,3 +7,4 @@ TP3: Redéfinition d'opérateurs, la suite; mécanisme d'Entrées/sorties du C++
 TP4: Héritage et liaison statique, dynamique / Transtypage
 TP5: Les modèles: template
 TP6: Plus loin dans les templates
+TP7: La librairie standard C++: STL
